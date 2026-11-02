@@ -4,6 +4,7 @@ readonly VERSION_ROS1="ROS1"
 readonly VERSION_ROS2="ROS2"
 readonly VERSION_HUMBLE="humble"
 readonly VERSION_JAZZY="jazzy"
+readonly PACKAGE_NAME="livox_ros_driver2"
 
 pushd `pwd` > /dev/null
 cd `dirname $0`
@@ -29,11 +30,16 @@ else
 fi
 echo "ROS version is: "$ROS_VERSION
 
-# clear `build/` folder.
+# Clear only this package's colcon artifacts. Removing the workspace-wide
+# build/install/log directories would also invalidate unrelated packages.
 # TODO: Do not clear these folders, if the last build is based on the same ROS version.
-rm -rf ../../build/
-rm -rf ../../devel/
-rm -rf ../../install/
+WORKSPACE_ROOT=$(cd ../.. && pwd)
+rm -rf "${WORKSPACE_ROOT}/build/${PACKAGE_NAME}"
+rm -rf "${WORKSPACE_ROOT}/install/${PACKAGE_NAME}"
+if [ -d "${WORKSPACE_ROOT}/log" ]; then
+    find "${WORKSPACE_ROOT}/log" -mindepth 2 -maxdepth 2 \
+        -type d -name "${PACKAGE_NAME}" -exec rm -rf -- {} +
+fi
 # clear src/CMakeLists.txt if it exists.
 if [ -f ../CMakeLists.txt ]; then
     rm -f ../CMakeLists.txt
